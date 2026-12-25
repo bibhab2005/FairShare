@@ -12,6 +12,7 @@ import Home from './pages/Home';
 import AboutUs from './pages/AboutUs';
 import SetUsername from './pages/SetUsername';
 import JoinGroup from './pages/JoinGroup';
+import QuickSplit from './pages/QuickSplit';
 import { Loader2 } from 'lucide-react';
 
 const ProtectedRoute = ({ children }) => {
@@ -129,6 +130,7 @@ const AppRoutes = () => {
         }
       />
       <Route path="/about" element={<AboutUs />} />
+      <Route path="/quick-split" element={<QuickSplit />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

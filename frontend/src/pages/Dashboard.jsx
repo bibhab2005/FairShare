@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../features/auth/context/AuthContext';
 import { fetchGroups, createGroup, deleteGroup } from '../features/groups/api/groupService';
@@ -11,7 +11,7 @@ import GroupCard from '../features/groups/components/GroupCard';
 import SettlementHistoryModal from '../features/expenses/components/SettlementHistoryModal';
 import { 
   Users, Plus, LogOut, ArrowRight, Wallet, TrendingUp, AlertCircle, 
-  Settings, User, HelpCircle, Receipt, IndianRupee, Menu, X, Folders, Loader2, Search
+  Settings, User, HelpCircle, Receipt, IndianRupee, Menu, X, Folders, Loader2, Search, Calculator
 } from 'lucide-react';
 
 const Dashboard = () => {
@@ -29,7 +29,8 @@ const Dashboard = () => {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
 
-  const loadGroups = async () => {
+  const loadGroups = useCallback(async (options) => {
+    const isSilent = options?.silent === true;
     try {
       const res = await fetchGroups();
       const loadedGroups = res.data.groups;
@@ -61,17 +62,36 @@ const Dashboard = () => {
       setHasExpensesMap(newHasExpensesMap);
       
     } catch (err) {
-      if (err?.response?.status !== 401) {
+      if (!isSilent && err?.response?.status !== 401) {
         toast.error('Failed to load groups. Please try again later.');
       }
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?._id]);
 
   useEffect(() => {
     loadGroups();
-  }, [user?._id]);
+  }, [loadGroups]);
+
+  // Refresh groups and balances when returning to the app/tab or periodically while visible
+  useEffect(() => {
+    const syncIfVisible = () => {
+      if (document.visibilityState === 'visible') {
+        loadGroups({ silent: true });
+      }
+    };
+
+    const intervalId = setInterval(syncIfVisible, 15000);
+    document.addEventListener('visibilitychange', syncIfVisible);
+    window.addEventListener('focus', syncIfVisible);
+
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', syncIfVisible);
+      window.removeEventListener('focus', syncIfVisible);
+    };
+  }, [loadGroups]);
 
   const handleCreateGroup = async (e) => {
     e.preventDefault();
@@ -143,22 +163,29 @@ const Dashboard = () => {
                 Here's where you stand with your shared expenses.
               </p>
             </div>
-            <div className="flex items-center gap-3 w-full sm:w-auto mt-4 sm:mt-0">
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto mt-4 sm:mt-0">
               <button
                 id="create-group-btn"
                 onClick={() => setShowModal(true)}
-                className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-medium px-4 sm:px-6 py-3 rounded-full hover:shadow-xl hover:shadow-emerald-500/30 hover:-translate-y-1 transition-all duration-300 text-sm sm:text-base"
+                className="col-span-2 sm:col-span-1 justify-center inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-medium px-4 sm:px-6 py-3 rounded-full hover:shadow-xl hover:shadow-emerald-500/30 hover:-translate-y-1 transition-all duration-300 text-sm sm:text-base"
               >
                 <Plus size={18} className="shrink-0" />
                 <span className="whitespace-nowrap">New Group</span>
               </button>
+              <Link
+                to="/quick-split"
+                className="justify-center inline-flex items-center gap-2 bg-white/80 hover:bg-white text-slate-700 font-medium px-4 sm:px-5 py-3 rounded-full border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-sm sm:text-base"
+              >
+                <Calculator size={18} className="text-emerald-500 shrink-0" />
+                <span className="whitespace-nowrap">Quick Split</span>
+              </Link>
               <button
                 onClick={() => setShowSettlementsModal(true)}
-                className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 bg-white/80 hover:bg-white text-slate-700 font-medium px-4 sm:px-5 py-3 rounded-full border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-sm sm:text-base"
+                className="justify-center inline-flex items-center gap-2 bg-white/80 hover:bg-white text-slate-700 font-medium px-4 sm:px-5 py-3 rounded-full border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-sm sm:text-base"
               >
                 <Receipt size={18} className="text-emerald-500 shrink-0" />
-                <span className="hidden sm:inline">Settlement History</span>
-                <span className="sm:hidden">History</span>
+                <span className="hidden sm:inline whitespace-nowrap">Settlement History</span>
+                <span className="sm:hidden whitespace-nowrap">History</span>
               </button>
             </div>
           </div>

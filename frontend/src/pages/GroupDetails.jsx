@@ -53,7 +53,8 @@ const GroupDetails = () => {
   const [deletingId, setDeletingId] = useState(null);
   const [showBalances, setShowBalances] = useState(true);
 
-  const loadAll = useCallback(async () => {
+  const loadAll = useCallback(async (options) => {
+    const isSilent = options?.silent === true;
     try {
       const [groupRes, expenseRes, balanceRes] = await Promise.all([
         fetchGroupById(id),
@@ -67,7 +68,7 @@ const GroupDetails = () => {
     } catch (err) {
       if (err.response?.status === 403 || err.response?.status === 404) {
         navigate('/');
-      } else {
+      } else if (!isSilent) {
         toast.error('Failed to load group data. Please try again.');
       }
     } finally {
@@ -78,6 +79,25 @@ const GroupDetails = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     loadAll();
+  }, [loadAll]);
+
+  // Keep expenses and balances synced across members while viewing the group
+  useEffect(() => {
+    const syncIfVisible = () => {
+      if (document.visibilityState === 'visible') {
+        loadAll({ silent: true });
+      }
+    };
+
+    const intervalId = setInterval(syncIfVisible, 12000);
+    document.addEventListener('visibilitychange', syncIfVisible);
+    window.addEventListener('focus', syncIfVisible);
+
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', syncIfVisible);
+      window.removeEventListener('focus', syncIfVisible);
+    };
   }, [loadAll]);
 
   const handleShareLink = () => {
