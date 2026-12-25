@@ -15,6 +15,7 @@ import {
   Loader2, IndianRupee, CheckCircle2, X, ChevronDown, ChevronUp, Edit2,
   Download, FileText, FileSpreadsheet, Link as LinkIcon
 } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { ExpenseRowSkeleton, BalanceCardSkeleton } from '../core/components/SkeletonLoaders';
@@ -104,6 +105,12 @@ const GroupDetails = () => {
     const link = `${window.location.origin}/join/${id}`;
     navigator.clipboard.writeText(link);
     toast.success('Invite link copied to clipboard!');
+  };
+
+  const handleWhatsAppShare = () => {
+    const link = `${window.location.origin}/join/${id}`;
+    const message = `Join "${group?.name || 'my group'}" on FairShare to split expenses:\n${link}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleAddMember = async (e) => {
@@ -417,16 +424,27 @@ const GroupDetails = () => {
                   <div className="flex flex-col md:pr-8 overflow-hidden w-full">
                     <h4 className="text-xs sm:text-sm font-semibold text-slate-900 uppercase tracking-wider mb-1 sm:mb-2">Share Invite Link</h4>
                     <p className="text-slate-500 text-xs sm:text-sm mb-4">Anyone with this link can instantly join your group.</p>
-                    <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-1.5 sm:p-2 mt-auto w-full min-w-0">
-                      <div className="flex-1 truncate px-2 sm:px-3 text-xs sm:text-sm text-slate-600 font-mono">
-                        {window.location.origin}/join/{id}
+                    <div className="mt-auto flex flex-col gap-2.5 sm:gap-3 w-full">
+                      <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-1.5 sm:p-2 w-full min-w-0">
+                        <div className="flex-1 truncate px-2 sm:px-3 text-xs sm:text-sm text-slate-600 font-mono">
+                          {window.location.origin}/join/{id}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleShareLink}
+                          className="shrink-0 p-2 sm:p-2.5 bg-white border border-slate-200 text-slate-700 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5 sm:gap-2"
+                        >
+                          <LinkIcon size={14} className="sm:w-4 sm:h-4" />
+                          <span className="text-xs sm:text-sm font-medium">Copy</span>
+                        </button>
                       </div>
                       <button
-                        onClick={handleShareLink}
-                        className="shrink-0 p-2 sm:p-2.5 bg-white border border-slate-200 text-slate-700 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5 sm:gap-2"
+                        type="button"
+                        onClick={handleWhatsAppShare}
+                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 sm:py-3 rounded-xl font-medium bg-[#25D366] hover:bg-[#1fb858] text-white transition-colors shadow-sm text-sm sm:text-base"
                       >
-                        <LinkIcon size={14} className="sm:w-4 sm:h-4" />
-                        <span className="text-xs sm:text-sm font-medium">Copy</span>
+                        <FaWhatsapp size={18} className="shrink-0" />
+                        <span>Share on WhatsApp</span>
                       </button>
                     </div>
                   </div>
