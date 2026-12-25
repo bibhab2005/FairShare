@@ -40,6 +40,8 @@ Built with modern glassmorphism aesthetics, buttery-smooth micro-animations, int
 
 ### 👥 Groups, Expenses & Exports
 * **Group Collaboration:** Create, edit, and manage groups for trips, apartments, or events, or join via shareable invite links. Any member can add, view, or manage shared transactions.
+* **Quick Bill Split (`/quick-split`):** Instant, no-signup bill splitter supporting itemized dishes, per-person shares, proportional tax/tip, mixed multi-payer cash/UPI payments, and copyable settlement summaries.
+* **Automatic Background Sync:** Group expenses, balances, and dashboard totals automatically stay up to date via visibility-aware polling and tab-focus revalidation.
 * **Flexible Splits:** Supports equal splitting across group members as well as custom split distributions.
 * **CSV & PDF Exports:** Export group expense histories cleanly to **CSV** or formatted **PDF** reports (`jspdf` & `jspdf-autotable`).
 * **Permanent 1-to-1 Settlement History:** Users have a dedicated global Settlement History dashboard tracking all payments they've made or received. These records act as immutable receipts and are preserved permanently even if the underlying group is deleted!
@@ -100,9 +102,10 @@ fairshare/
 │   ├── src/
 │   │   ├── core/            # Global components, API client, currency & export utils
 │   │   ├── features/        # Feature modules (auth, groups, expenses)
-│   │   ├── pages/           # Route views (Home, Dashboard, GroupDetails, JoinGroup, AboutUs, Login, Register, SetUsername)
+│   │   ├── pages/           # Route views (Home, Dashboard, GroupDetails, QuickSplit, JoinGroup, AboutUs, Login, Register, SetUsername)
 │   │   ├── App.jsx          # App root, React Router configuration, route guards
 │   │   └── main.jsx         # React DOM root & service worker registration
+│   ├── vercel.json          # Frontend SPA fallback rewrite rules
 │   ├── vite.config.js       # Vite configuration with PWA integration
 │   └── package.json
 │
