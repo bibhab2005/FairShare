@@ -105,7 +105,6 @@ fairshare/
 │   │   ├── pages/           # Route views (Home, Dashboard, GroupDetails, QuickSplit, JoinGroup, AboutUs, Login, Register, SetUsername)
 │   │   ├── App.jsx          # App root, React Router configuration, route guards
 │   │   └── main.jsx         # React DOM root & service worker registration
-│   ├── vercel.json          # Frontend SPA fallback rewrite rules
 │   ├── vite.config.js       # Vite configuration with PWA integration
 │   └── package.json
 │
